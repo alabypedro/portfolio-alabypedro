@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Painel Admin — Portfólio Pedro Alaby (BR)</title>
+  <title>Admin — Pedro Alaby Portfolio (EN)</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,61 +93,61 @@
 <body>
   <div class="wrap">
     <div class="topbar">
-      <h1>Painel Admin <span class="badge">PT-BR</span></h1>
+      <h1>Portfolio Admin <span class="badge">EN • GAMING</span></h1>
       <div class="actions">
-        <a class="btn btn-line btn-sm" href="/">Ver Site</a>
-        <button class="btn btn-line btn-sm" id="logout-btn" hidden>Sair</button>
+        <a class="btn btn-line btn-sm" href="/">View Site</a>
+        <button class="btn btn-line btn-sm" id="logout-btn" hidden>Sign Out</button>
       </div>
     </div>
 
     <div class="card" id="login-card">
-      <h2>Entrar (Link de Acesso)</h2>
+      <h2>Sign In (Magic Link)</h2>
       <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">
-        Digite seu e-mail de admin para receber o link mágico no Gmail.
+        Enter your admin email to receive a one-click login link.
       </p>
       <form id="login-form">
-        <label for="l-email">E-mail</label>
+        <label for="l-email">Email</label>
         <input type="email" id="l-email" required placeholder="alabypedro@gmail.com">
-        <button class="btn btn-red" type="submit" id="l-btn">Enviar link de acesso</button>
+        <button class="btn btn-red" type="submit" id="l-btn">Send Magic Link</button>
         <p class="msg" id="l-msg"></p>
       </form>
     </div>
 
     <div id="app" hidden>
       <div class="card">
-        <h2>Adicionar Vídeo (Portfólio BR)</h2>
+        <h2>Add English Video (Long-Form or Short)</h2>
         <p style="font-size:0.78rem;color:var(--muted);margin-bottom:14px;">
-          Os vídeos adicionados aqui aparecem apenas no <strong>portfólio em português (BR)</strong> e nunca misturam com o portfólio gringo.
+          Videos added here are automatically tagged for the <strong>English portfolio only</strong> and will not appear on the Brazilian portfolio.
         </p>
         <form id="add-form">
-          <label for="a-url">Link do YouTube</label>
-          <input type="url" id="a-url" required placeholder="https://www.youtube.com/watch?v=... ou https://youtube.com/shorts/...">
+          <label for="a-url">YouTube URL</label>
+          <input type="url" id="a-url" required placeholder="https://www.youtube.com/watch?v=... or https://youtube.com/shorts/...">
           <div class="preview" id="a-preview" hidden>
             <img alt="">
             <span></span>
           </div>
           <div class="row">
             <div>
-              <label for="a-title">Título</label>
-              <input type="text" id="a-title" required maxlength="140" placeholder="Ex: Gameplay Valorant — @luckyaoki">
+              <label for="a-title">Title (in English)</label>
+              <input type="text" id="a-title" required maxlength="140" placeholder="e.g. Minecraft Challenge Edit (Trial)">
             </div>
             <div>
-              <label for="a-format">Formato</label>
+              <label for="a-format">Format</label>
               <select id="a-format">
-                <option value="horizontal">Longo (16:9)</option>
+                <option value="horizontal">Long-Form (16:9)</option>
                 <option value="vertical">Short / Reel (9:16)</option>
               </select>
             </div>
           </div>
-          <label for="a-sub">Descrição curta (opcional)</label>
-          <input type="text" id="a-sub" maxlength="100" placeholder="Ex: Edição completa para @luckyaoki">
-          <button class="btn btn-red" type="submit" id="add-btn">Adicionar Vídeo</button>
+          <label for="a-sub">Short note (optional, in English)</label>
+          <input type="text" id="a-sub" maxlength="100" placeholder="e.g. Edited as a trial for @Creator">
+          <button class="btn btn-red" type="submit" id="add-btn">Add Video</button>
           <p class="msg" id="add-msg"></p>
         </form>
       </div>
 
       <div class="card">
-        <h2>Vídeos Publicados (BR)</h2>
+        <h2>Published English Videos</h2>
         <div id="lists"></div>
         <p class="msg" id="list-msg"></p>
       </div>
@@ -158,11 +158,13 @@
   <script src="/config.js"></script>
   <script>
     const cfg = window.PORTFOLIO_CONFIG || {};
-    const EN_TAG = "[EN]";
+    const TAG = cfg.LOCALE_TAG || "[EN]";
     const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     const $ = id => document.getElementById(id);
     const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const msg = (el, txt, cls = "") => { el.textContent = txt; el.className = "msg " + cls; };
+    const stripTag = s => (s && s.startsWith(TAG)) ? s.slice(TAG.length).trim() : (s || "");
+    const withTag = s => TAG + (s.trim() ? " " + s.trim() : "");
 
     let videos = [];
 
@@ -200,14 +202,14 @@
     $("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       $("l-btn").disabled = true;
-      msg($("l-msg"), "Enviando link...");
+      msg($("l-msg"), "Sending magic link...");
       const { error } = await sb.auth.signInWithOtp({
         email: $("l-email").value.trim(),
         options: { emailRedirectTo: window.location.origin + "/admin.html" }
       });
       $("l-btn").disabled = false;
-      if (error) msg($("l-msg"), "Erro: " + error.message, "err");
-      else msg($("l-msg"), "Link enviado! Abra seu e-mail e clique para entrar.", "ok");
+      if (error) msg($("l-msg"), "Error: " + error.message, "err");
+      else msg($("l-msg"), "Magic link sent! Check your email.", "ok");
     });
 
     $("logout-btn").addEventListener("click", () => sb.auth.signOut());
@@ -220,7 +222,7 @@
       if (!p) { pv.hidden = true; return; }
       pv.hidden = false;
       pv.querySelector("img").src = `https://i.ytimg.com/vi/${p.id}/mqdefault.jpg`;
-      pv.querySelector("span").textContent = "Vídeo encontrado: " + p.id;
+      pv.querySelector("span").textContent = "Video ID: " + p.id;
       if (p.vertical) $("a-format").value = "vertical";
       titleTimer = setTimeout(async () => {
         if (!$("a-title").value) {
@@ -233,31 +235,30 @@
     $("add-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const p = parseYouTube($("a-url").value);
-      if (!p) { msg($("add-msg"), "Link do YouTube inválido.", "err"); return; }
+      if (!p) { msg($("add-msg"), "Invalid YouTube link.", "err"); return; }
       $("add-btn").disabled = true;
-      msg($("add-msg"), "Salvando...");
+      msg($("add-msg"), "Saving...");
       const position = videos.reduce((m, v) => Math.max(m, v.position || 0), 0) + 1;
-      const sub = $("a-sub").value.trim();
       const { error } = await sb.from("videos").insert({
         youtube_id: p.id,
         title: $("a-title").value.trim(),
-        subtitle: sub || null,
+        subtitle: withTag($("a-sub").value),
         format: $("a-format").value,
         featured: false,
         position
       });
       $("add-btn").disabled = false;
-      if (error) { msg($("add-msg"), "Não consegui salvar: " + error.message, "err"); return; }
+      if (error) { msg($("add-msg"), "Could not save: " + error.message, "err"); return; }
       e.target.reset();
       $("a-preview").hidden = true;
-      msg($("add-msg"), "Vídeo adicionado! Já está no ar no portfólio BR.", "ok");
+      msg($("add-msg"), "Video added! It's live on the English portfolio.", "ok");
       load();
     });
 
     async function load() {
       const { data, error } = await sb.from("videos").select("*").order("position", { ascending: true });
-      if (error) { msg($("list-msg"), "Erro ao carregar vídeos: " + error.message, "err"); return; }
-      videos = (data || []).filter(v => !(typeof v.subtitle === "string" && v.subtitle.startsWith(EN_TAG)));
+      if (error) { msg($("list-msg"), "Could not load videos: " + error.message, "err"); return; }
+      videos = (data || []).filter(v => typeof v.subtitle === "string" && v.subtitle.startsWith(TAG));
       const longs = videos.filter(v => v.format !== "vertical");
       const shorts = videos.filter(v => v.format === "vertical");
       const renderGroup = (title, arr) => `
@@ -267,17 +268,17 @@
             <img src="https://i.ytimg.com/vi/${esc(v.youtube_id)}/mqdefault.jpg" alt="">
             <div>
               <h3>${esc(v.title)}</h3>
-              <small>${esc(v.subtitle || v.youtube_id)}</small>
+              <small>${esc(stripTag(v.subtitle) || v.youtube_id)}</small>
             </div>
             <div class="actions">
               ${i > 0 ? `<button class="btn btn-line btn-sm" data-act="up">↑</button>` : ""}
               ${i < arr.length - 1 ? `<button class="btn btn-line btn-sm" data-act="down">↓</button>` : ""}
-              <button class="btn btn-line btn-sm" data-act="del">Remover</button>
+              <button class="btn btn-line btn-sm" data-act="del">Delete</button>
             </div>
           </div>
-        `).join("") : '<p class="empty">Nenhum vídeo ainda.</p>'}
+        `).join("") : '<p class="empty">No videos yet.</p>'}
       `;
-      $("lists").innerHTML = renderGroup("Vídeos Longos (16:9)", longs) + renderGroup("Shorts & Reels (9:16)", shorts);
+      $("lists").innerHTML = renderGroup("Long-Form (16:9)", longs) + renderGroup("Shorts (9:16)", shorts);
     }
 
     $("lists").addEventListener("click", async (e) => {
@@ -296,14 +297,14 @@
       }
       if (act === "del") {
         row.querySelector(".confirm")?.remove();
-        row.insertAdjacentHTML("beforeend", `<div class="confirm">Remover "${esc(v.title)}"?
-          <button class="btn btn-red btn-sm" data-act="del-yes">Sim, remover</button>
-          <button class="btn btn-line btn-sm" data-act="cancel">Cancelar</button></div>`);
+        row.insertAdjacentHTML("beforeend", `<div class="confirm">Delete "${esc(v.title)}"?
+          <button class="btn btn-red btn-sm" data-act="del-yes">Yes, delete</button>
+          <button class="btn btn-line btn-sm" data-act="cancel">Cancel</button></div>`);
       }
       if (act === "del-yes") {
         const { error } = await sb.from("videos").delete().eq("id", id);
-        if (error) msg($("list-msg"), "Erro: " + error.message, "err");
-        else { msg($("list-msg"), "Vídeo removido.", "ok"); load(); }
+        if (error) msg($("list-msg"), "Error: " + error.message, "err");
+        else { msg($("list-msg"), "Video deleted.", "ok"); load(); }
       }
       if (act === "cancel") b.closest(".confirm")?.remove();
     });
